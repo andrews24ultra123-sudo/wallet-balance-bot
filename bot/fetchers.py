@@ -165,9 +165,13 @@ def _make_erc20_fetchers(symbol):
 
 # ---------------------------------------------------------------------------
 # Tron (native TRX and TRC-20 tokens), via the Tron full-node HTTP API.
-# TronGrid is primary, PublicNode the fallback; both answer without an API key.
+# PublicNode is primary, TronGrid the fallback; both answer without an API key.
+# PublicNode first since 2026-11-27: TronGrid's keyless allowance shuts a caller
+# out for about five minutes after a quick burst, and the outflow bot on the
+# same server depends on TronGrid for Tron history (PublicNode has no history
+# API). A balance can come from either, so this bot leaves TronGrid to it.
 
-TRON_ENDPOINTS = ("https://api.trongrid.io", "https://tron-rpc.publicnode.com")
+TRON_ENDPOINTS = ("https://tron-rpc.publicnode.com", "https://api.trongrid.io")
 
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
@@ -215,11 +219,11 @@ def _trx_rpc(base_url, address):
     return Decimal(sun) / Decimal(10**6)
 
 
-def _trx_trongrid(address):
+def _trx_publicnode(address):
     return _trx_rpc(TRON_ENDPOINTS[0], address)
 
 
-def _trx_publicnode(address):
+def _trx_trongrid(address):
     return _trx_rpc(TRON_ENDPOINTS[1], address)
 
 
@@ -257,8 +261,8 @@ def _make_trc20_fetchers(symbol):
     def _fallback(address):
         return _trc20_rpc(TRON_ENDPOINTS[1], contract, address, decimals)
 
-    _primary.__name__ = f"_{symbol.lower()}_trc20_trongrid"
-    _fallback.__name__ = f"_{symbol.lower()}_trc20_publicnode"
+    _primary.__name__ = f"_{symbol.lower()}_trc20_publicnode"
+    _fallback.__name__ = f"_{symbol.lower()}_trc20_trongrid"
     return [_primary, _fallback]
 
 
@@ -297,7 +301,7 @@ FETCHERS = {
     ("LTC", "LTC"): [_ltc_litecoinspace, _ltc_blockcypher],
     ("USDC", "ETH"): _make_erc20_fetchers("USDC"),
     ("USDT", "ETH"): _make_erc20_fetchers("USDT"),
-    ("TRX", "TRX"): [_trx_trongrid, _trx_publicnode],
+    ("TRX", "TRX"): [_trx_publicnode, _trx_trongrid],
     ("USDT", "TRX"): _make_trc20_fetchers("USDT"),
 }
 

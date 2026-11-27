@@ -26,7 +26,7 @@ Chains: each wallet entry can carry `chain:` (BTC, ETH, SOL, XRP, LTC, TRX, or t
 
 XRP note: balances are reported as spendable, i.e. total minus the XRPL reserve (1 XRP base + 0.2 per owned object), because the reserve cannot fund withdrawals.
 
-TRX note: the TRX balance is liquid TRX only; any staked TRX is excluded. TRX also pays the network fee for USDT-on-Tron withdrawals, so set the TRX threshold with those fees in mind. Tron balances come from TronGrid, with PublicNode as the fallback, both without an API key.
+TRX note: the TRX balance is liquid TRX only; any staked TRX is excluded. TRX also pays the network fee for USDT-on-Tron withdrawals, so set the TRX threshold with those fees in mind. Tron balances come from PublicNode, with TronGrid as the fallback, both without an API key. PublicNode is first (since 2026-11-27) so this bot leaves TronGrid's keyless allowance to the outflow bot on the same server, which has no other Tron history source.
 
 ## Setup
 

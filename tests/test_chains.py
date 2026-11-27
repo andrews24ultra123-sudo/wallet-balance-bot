@@ -349,6 +349,15 @@ def test_tron_falls_back_to_second_endpoint():
     assert calls == [primary, fallback]
 
 
+def test_tron_balances_read_publicnode_first_leaving_trongrid_to_the_outflow_bot():
+    # 2026-11-27: TronGrid's keyless allowance is shared with the outflow bot on
+    # the same server, which has no other Tron history source.
+    assert "publicnode" in fetchers.TRON_ENDPOINTS[0]
+    assert "trongrid" in fetchers.TRON_ENDPOINTS[1]
+    assert [f.__name__ for f in fetchers.FETCHERS[("TRX", "TRX")]] == ["_trx_publicnode", "_trx_trongrid"]
+    assert [f.__name__ for f in fetchers.FETCHERS[("USDT", "TRX")]] == ["_usdt_trc20_publicnode", "_usdt_trc20_trongrid"]
+
+
 def test_usdt_still_defaults_to_ethereum():
     assert fetchers.DEFAULT_CHAIN["USDT"] == "ETH"
     assert fetchers.FETCHERS[("USDT", "ETH")][0].__name__ == "_usdt_publicnode"
